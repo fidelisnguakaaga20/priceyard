@@ -3,8 +3,22 @@ import { CommodityImage } from "./CommodityImage";
 import { PriceCard } from "./PriceCard";
 import type { PriceUpdate } from "../types/api";
 import { commodityBorderColor, commodityTitleColor } from "../utils";
-import { priceEpoch, shortPriceDate } from "../utils/priceTime";
+import { priceEpoch } from "../utils/priceTime";
 import "./grouped-price-cards.css";
+
+const DAY_MS = 86_400_000;
+
+/** Plain age for a size/type option, e.g. "updated today" or "updated 2 months ago". */
+function updatedAge(value: string): string {
+  const epoch = priceEpoch(value);
+  if (!Number.isFinite(epoch)) return "";
+  const days = Math.max(0, Math.floor((Date.now() - epoch) / DAY_MS));
+  if (days < 1) return "updated today";
+  const plural = (count: number, unit: string) => `${count} ${unit}${count === 1 ? "" : "s"}`;
+  if (days < 7) return `updated ${plural(days, "day")} ago`;
+  if (days < 30) return `updated ${plural(Math.floor(days / 7), "week")} ago`;
+  return `updated ${plural(Math.floor(days / 30), "month")} ago`;
+}
 
 function newestFirst(left: PriceUpdate, right: PriceUpdate): number {
   const leftTime = priceEpoch(left.update_date_time);
@@ -31,21 +45,25 @@ function MarketPriceSummary({ prices }: { prices: PriceUpdate[] }) {
     <div className="market-price-summary">
       {options.length > 1 && (
         <label className="price-option-selection">
-          <span>
-            Size / grade <small>({options.length} recorded options)</small>
-          </span>
+          <span>Choose size / type</span>
           <select
             className="price-option-select"
             value={selected.id}
             aria-label={`Size / grade at ${selected.market.name} for ${selected.commodity.name}`}
             onChange={(event) => setSelectedId(Number(event.target.value))}
           >
-            {options.map((item, index) => (
-              <option key={item.id} value={item.id}>
-                {[item.unit, item.bag_size, item.commodity_type].filter(Boolean).join(" · ")}
-                {` — ${shortPriceDate(item.update_date_time)}${index === 0 ? " (latest)" : ""}`}
-              </option>
-            ))}
+            {options.map((item) => {
+              const newest = priceEpoch(options[0].update_date_time);
+              const own = priceEpoch(item.update_date_time);
+              const isOlder = Number.isFinite(newest) && Number.isFinite(own) && newest - own >= 7 * DAY_MS;
+              const name = [item.unit, item.bag_size, item.commodity_type].filter(Boolean).join(" · ") || "Standard";
+              const age = updatedAge(item.update_date_time);
+              return (
+                <option key={item.id} value={item.id}>
+                  {[name, isOlder ? "older price" : "", age].filter(Boolean).join(" · ")}
+                </option>
+              );
+            })}
           </select>
         </label>
       )}
