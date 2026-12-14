@@ -6,6 +6,14 @@ import { PasswordField } from "../components/PasswordField";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 
+/** The browser throws a TypeError when no reply arrives at all (weak or blocked network), so say that plainly. */
+function loginErrorMessage(err: unknown, fallback: string): string {
+  if (err instanceof TypeError) {
+    return "Network problem. Check your internet or switch between Wi-Fi and mobile data, then try again. PriceYard is not down.";
+  }
+  return err instanceof Error ? err.message : fallback;
+}
+
 export function LoginPage() {
   const { login, loginWithGoogle, user } = useAuth();
   const navigate = useNavigate();
@@ -35,7 +43,7 @@ export function LoginPage() {
     } catch (err) {
       setBusy(false);
       await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
-      showToast(err instanceof Error ? err.message : "Login failed.", "error");
+      showToast(loginErrorMessage(err, "Login failed."), "error");
     }
   };
 
@@ -49,7 +57,7 @@ export function LoginPage() {
     } catch (err) {
       setBusy(false);
       await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
-      showToast(err instanceof Error ? err.message : "Google sign-in failed.", "error");
+      showToast(loginErrorMessage(err, "Google sign-in failed."), "error");
     }
   };
 
