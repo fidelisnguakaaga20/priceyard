@@ -1,6 +1,6 @@
 # PriceYard
 
-**Live app:** [priceyard.onrender.com](https://priceyard.onrender.com)
+**Live app:** [www.agricpriceyard.com](https://www.agricpriceyard.com) (also at [priceyard.onrender.com](https://priceyard.onrender.com))
 
 PriceYard is an agricultural commodity price intelligence platform built for Nigerian traders. It replaces scattered WhatsApp price updates with structured, verified market data — current prices, price history, confidence levels, and decision-support signals (buying zones, sell-watch windows, storage suitability) for commodities like Egusi, Honey Beans, and Palm Oil across real markets (Kwali Market, Owukpa Market, Beans Market Auta Balefi, and more).
 
